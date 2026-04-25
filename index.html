@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>단대로 DANDAERO</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a3a5c;
+    --navy-light: #2d5080;
+    --navy-dark: #0f2438;
+    --accent-red: #e63946;
+    --accent-green: #2dc653;
+    --accent-orange: #f4a261;
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --text-sub: #6c6c70;
+    --border: #e5e5ea;
+    --live: #e63946;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+
+  /* Phone Shell */
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 50px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.1);
+  }
+  .phone-notch {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 35px; background: #000;
+    border-radius: 0 0 20px 20px; z-index: 100;
+  }
+  .status-bar {
+    height: 50px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 28px 8px; font-size: 12px; font-weight: 600; color: #fff;
+    position: relative; z-index: 50;
+  }
+  .status-bar.dark { color: var(--text); }
+
+  /* Screens */
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* ===== SPLASH ===== */
+  #splash {
+    background: linear-gradient(160deg, #0f2438 0%, #1a3a5c 50%, #2d5080 100%);
+    justify-content: center; align-items: center;
+  }
+  #splash .status-bar { position: absolute; top: 0; left: 0; right: 0; color: rgba(255,255,255,0.7); }
+  .splash-logo {
+    width: 90px; height: 90px; background: rgba(255,255,255,0.15);
+    border-radius: 24px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px; backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  .splash-logo svg { width: 50px; height: 50px; }
+  .splash-title { font-size: 42px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+  .splash-sub { font-size: 13px; letter-spacing: 6px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .splash-desc { font-size: 14px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+  .splash-loader { margin-top: 60px; text-align: center; }
+  .splash-progress { width: 140px; height: 2px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
+  .splash-progress-bar { height: 100%; background: rgba(255,255,255,0.7); border-radius: 2px; animation: load 2s ease-in-out forwards; }
+  @keyframes load { from{width:0} to{width:100%} }
+  .splash-loader-text { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 12px; }
+  .splash-copy { position: absolute; bottom: 40px; font-size: 11px; color: rgba(255,255,255,0.3); }
+
+  /* ===== LOGIN ===== */
+  #login { background: var(--bg); }
+  #login .status-bar { color: var(--text); background: transparent; }
+  .login-header {
+    background: linear-gradient(160deg, #0f2438, #1a3a5c);
+    padding: 20px 28px 40px;
+    border-radius: 0 0 32px 32px;
+  }
+  .login-header h2 { font-size: 14px; color: rgba(255,255,255,0.6); font-weight: 400; }
+  .login-header h1 { font-size: 24px; font-weight: 700; color: #fff; margin-top: 4px; line-height: 1.3; }
+  .login-header p { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+  .login-body { padding: 32px 24px; flex: 1; }
+  .input-group { margin-bottom: 16px; }
+  .input-group label { font-size: 13px; color: var(--text-sub); margin-bottom: 6px; display: block; font-weight: 500; }
+  .input-group input {
+    width: 100%; padding: 14px 16px; border: 1.5px solid var(--border);
+    border-radius: 14px; font-size: 15px; font-family: inherit;
+    background: var(--card); outline: none; transition: border-color 0.2s;
+  }
+  .input-group input:focus { border-color: var(--navy); }
+  .login-opts { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-sub); margin: 4px 0 24px; }
+  .login-opts span { cursor: pointer; }
+  .btn-primary {
+    width: 100%; padding: 16px; background: var(--navy);
+    color: #fff; border: none; border-radius: 14px;
+    font-size: 16px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--navy-light); }
+  .login-divider { text-align: center; color: var(--text-sub); font-size: 13px; margin: 20px 0; position: relative; }
+  .login-divider::before, .login-divider::after {
+    content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: var(--border);
+  }
+  .login-divider::before { left: 0; }
+  .login-divider::after { right: 0; }
+  .btn-secondary {
+    width: 100%; padding: 14px; background: transparent;
+    border: 1.5px solid var(--border); border-radius: 14px;
+    font-size: 15px; font-weight: 500; font-family: inherit;
+    cursor: pointer; color: var(--text); margin-bottom: 12px;
+  }
+  .btn-ghost { background: transparent; border: none; font-size: 13px; color: var(--text-sub); font-family: inherit; cursor: pointer; width: 100%; padding: 8px; }
+  .login-cert { text-align: center; font-size: 11px; color: var(--text-sub); margin-top: 8px; }
+
+  /* ===== NAV BAR ===== */
+  .nav-bar {
+    height: 80px; background: var(--card); border-top: 1px solid var(--border);
+    display: flex; align-items: flex-start; padding-top: 10px;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; cursor: pointer; padding: 4px 0;
+    font-size: 10px; color: var(--text-sub); font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--navy); }
+  .nav-item svg { width: 22px; height: 22px; stroke-width: 1.8; }
+
+  /* ===== HOME ===== */
+  #home { background: var(--bg); }
+  .home-header {
+    background: linear-gradient(160deg, #0f2438, #1a3a5c);
+    padding: 10px 20px 24px; flex-shrink: 0;
+  }
+  .home-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .home-topbar .logo-text { font-size: 18px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+  .home-topbar .logo-sub { font-size: 10px; letter-spacing: 3px; color: rgba(255,255,255,0.5); }
+  .home-topbar-icons { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .icon-btn svg { width: 16px; height: 16px; stroke: rgba(255,255,255,0.8); }
+  .home-greeting { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 2px; }
+  .home-greeting strong { font-size: 20px; font-weight: 700; color: #fff; display: block; line-height: 1.3; }
+  .home-search {
+    margin-top: 16px; background: rgba(255,255,255,0.15); border-radius: 14px;
+    display: flex; align-items: center; padding: 12px 16px; gap: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .home-search input { background: transparent; border: none; outline: none; font-family: inherit; font-size: 14px; color: rgba(255,255,255,0.7); flex: 1; }
+  .home-search input::placeholder { color: rgba(255,255,255,0.4); }
+  .home-search svg { width: 16px; height: 16px; stroke: rgba(255,255,255,0.5); flex-shrink: 0; }
+  .home-body { flex: 1; overflow-y: auto; padding: 16px; }
+
+  /* Quick Menu */
+  .quick-menu { background: var(--card); border-radius: 20px; padding: 20px 16px; margin-bottom: 14px; }
+  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .quick-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .quick-icon {
+    width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: #f2f2f7;
+  }
+  .quick-label { font-size: 11px; color: var(--text); font-weight: 500; text-align: center; }
+
+  /* Card */
+  .home-card { background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .card-sub { font-size: 12px; color: var(--text-sub); }
+  .meal-row { display: flex; gap: 12px; margin-top: 14px; }
+  .meal-item { flex: 1; }
+  .meal-place { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .meal-menu { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .meal-price { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 4px; }
+  .shuttle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .shuttle-route { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .shuttle-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); }
+  .shuttle-time { font-size: 22px; font-weight: 700; color: var(--navy); }
+  .shuttle-label { font-size: 12px; color: var(--text-sub); }
+  .divider-v { width: 1px; height: 30px; background: var(--border); }
+
+  /* ===== MAP ===== */
+  #map { background: var(--bg); }
+  .map-header { background: var(--card); padding: 10px 16px 14px; flex-shrink: 0; }
+  .map-search-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .back-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .back-btn svg { width: 20px; height: 20px; stroke: var(--text); }
+  .map-search-input {
+    flex: 1; padding: 10px 14px; background: var(--bg); border-radius: 12px;
+    border: 1.5px solid var(--border); font-size: 14px; font-family: inherit; outline: none;
+  }
+  .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--text-sub); transition: all 0.2s;
+  }
+  .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .map-view {
+    flex: 1; background: #e8eedf; position: relative; overflow: hidden;
+  }
+  .map-bg { width: 100%; height: 100%; background: #dde8cc; }
+  .map-roads { position: absolute; inset: 0; }
+
+  .map-sheet {
+    background: var(--card); border-radius: 24px 24px 0 0; padding: 16px;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+  }
+  .map-sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+  .map-place-icon { width: 48px; height: 48px; background: var(--navy); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .map-place-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .map-place-info h3 { font-size: 18px; font-weight: 700; color: var(--text); }
+  .map-place-info p { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .map-place-status { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); }
+  .status-text { font-size: 12px; color: var(--accent-green); font-weight: 600; }
+  .map-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+  .btn-nav {
+    flex: 2; padding: 14px; background: var(--navy); color: #fff;
+    border: none; border-radius: 14px; font-size: 15px; font-weight: 600;
+    font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-icon {
+    flex: 1; padding: 14px; background: var(--bg); border: none; border-radius: 14px;
+    font-size: 18px; cursor: pointer;
+  }
+  .map-stats { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; gap: 0; }
+  .map-stat { text-align: center; padding: 8px; }
+  .map-stat-label { font-size: 11px; color: var(--text-sub); margin-bottom: 2px; }
+  .map-stat-value { font-size: 15px; font-weight: 700; color: var(--text); }
+  .map-stat-value.green { color: var(--accent-green); }
+  .map-stat-divider { width: 1px; background: var(--border); }
+
+  /* ===== FACILITY ===== */
+  #facility { background: var(--bg); }
+  .facility-header { background: var(--navy); padding: 10px 16px 20px; }
+  .facility-header .status-bar { color: rgba(255,255,255,0.8); background: transparent; padding: 0; margin-bottom: 10px; }
+  .facility-title { font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,0.5); font-weight: 500; margin-bottom: 4px; }
+  .facility-heading { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  .facility-search {
+    background: rgba(255,255,255,0.15); border-radius: 12px;
+    display: flex; align-items: center; padding: 12px 14px; gap: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .facility-search input { background: transparent; border: none; outline: none; font-family: inherit; font-size: 14px; color: rgba(255,255,255,0.8); flex: 1; }
+  .facility-search input::placeholder { color: rgba(255,255,255,0.4); }
+  .search-btn { background: rgba(255,255,255,0.2); border: none; border-radius: 8px; padding: 6px 12px; color: #fff; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .facility-body { flex: 1; overflow-y: auto; padding: 16px; }
+  .recent-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .recent-tag {
+    display: flex; align-items: center; gap: 4px; padding: 6px 10px;
+    background: var(--card); border-radius: 20px; font-size: 12px; color: var(--text-sub);
+    border: 1px solid var(--border); cursor: pointer;
+  }
+  .recent-tag .tag-x { color: var(--text-sub); font-size: 10px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 10px; }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .section-action { font-size: 12px; color: var(--text-sub); display: flex; align-items: center; gap: 2px; cursor: pointer; }
+  .building-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .building-card {
+    background: var(--card); border-radius: 16px; padding: 16px;
+    cursor: pointer; position: relative; overflow: hidden;
+    border: 1.5px solid var(--border); transition: border-color 0.2s;
+  }
+  .building-card:hover { border-color: var(--navy); }
+  .building-tag {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--navy); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .building-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .building-count { font-size: 12px; color: var(--text-sub); }
+
+  /* ===== FACILITY DETAIL ===== */
+  #facility-detail { background: var(--bg); }
+  .detail-header { background: var(--navy); padding: 10px 16px 20px; }
+  .detail-header .back-btn svg { stroke: rgba(255,255,255,0.8); }
+  .detail-header .top-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .detail-badge { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 4px 10px; font-size: 11px; color: rgba(255,255,255,0.8); display: inline-block; margin-bottom: 6px; }
+  .detail-room { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+  .detail-info { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .detail-body { flex: 1; overflow-y: auto; }
+  .detail-current {
+    background: var(--card); margin: 16px 16px 0; border-radius: 16px; padding: 16px;
+    border-left: 4px solid var(--live);
+  }
+  .detail-current-label { font-size: 12px; font-weight: 700; color: var(--live); margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+  .detail-current-label::before { content: '●'; font-size: 8px; }
+  .detail-current-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .detail-current-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .progress-bar { height: 6px; background: var(--bg); border-radius: 3px; margin-top: 12px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--navy); border-radius: 3px; width: 62%; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-sub); margin-top: 4px; }
+  .schedule-section { margin: 16px; }
+  .schedule-card { background: var(--card); border-radius: 16px; overflow: hidden; }
+  .schedule-item {
+    display: flex; align-items: center; padding: 14px 16px;
+    border-bottom: 1px solid var(--border); gap: 14px;
+  }
+  .schedule-item:last-child { border-bottom: none; }
+  .schedule-time { font-size: 13px; font-weight: 600; color: var(--text-sub); width: 42px; flex-shrink: 0; }
+  .schedule-info { flex: 1; }
+  .schedule-subject { font-size: 14px; font-weight: 600; color: var(--text); }
+  .schedule-prof { font-size: 12px; color: var(--text-sub); }
+  .schedule-badge { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+  .badge-live { background: var(--live); color: #fff; }
+  .badge-next { background: #e8f0fe; color: var(--navy); }
+  .badge-empty { background: #e8f7ee; color: var(--accent-green); }
+  .badge-done { background: var(--bg); color: var(--text-sub); }
+  .report-section { margin: 0 16px 16px; }
+  .report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .report-card { background: var(--card); border-radius: 14px; padding: 14px; }
+  .report-item-header { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .report-status { background: #fff3cd; color: #856404; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .report-date { font-size: 11px; color: var(--text-sub); }
+  .report-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .report-body { font-size: 12px; color: var(--text-sub); line-height: 1.5; }
+
+  /* ===== CHATBOT ===== */
+  #chatbot { background: var(--bg); }
+  .chat-header { background: var(--card); padding: 10px 16px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .chat-header-row { display: flex; align-items: center; gap: 10px; }
+  .chat-avatar { width: 40px; height: 40px; background: var(--navy); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 18px; position: relative; }
+  .chat-online { position: absolute; bottom: -2px; right: -2px; width: 10px; height: 10px; background: var(--accent-green); border-radius: 50%; border: 2px solid var(--card); }
+  .chat-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .chat-status-text { font-size: 12px; color: var(--accent-green); }
+  .chat-date { text-align: center; font-size: 11px; color: var(--text-sub); padding: 12px; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 8px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .chat-msg { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-msg.user { flex-direction: row-reverse; }
+  .chat-bubble-icon { width: 28px; height: 28px; background: var(--navy); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .chat-bubble {
+    max-width: 75%; padding: 12px 14px; border-radius: 18px;
+    font-size: 13px; line-height: 1.5; color: var(--text);
+    background: var(--card);
+  }
+  .chat-bubble.user { background: var(--navy); color: #fff; border-radius: 18px 18px 4px 18px; }
+  .chat-bubble.bot { border-radius: 18px 18px 18px 4px; }
+  .chat-time { font-size: 10px; color: var(--text-sub); margin-bottom: 4px; flex-shrink: 0; }
+  .meal-bubble { background: var(--bg); border-radius: 10px; padding: 10px; margin-top: 6px; }
+  .meal-bubble-place { font-size: 11px; font-weight: 700; color: var(--navy); }
+  .meal-bubble-menu { font-size: 13px; font-weight: 600; color: var(--text); }
+  .meal-bubble-detail { font-size: 11px; color: var(--text-sub); }
+  .meal-bubble-price { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .chat-input-area { background: var(--card); border-top: 1px solid var(--border); padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+  .chat-input {
+    flex: 1; padding: 12px 16px; background: var(--bg); border-radius: 24px;
+    border: 1.5px solid var(--border); font-size: 14px; font-family: inherit; outline: none;
+  }
+  .chat-send { width: 40px; height: 40px; background: var(--navy); border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .chat-send svg { width: 16px; height: 16px; stroke: #fff; }
+
+  /* ===== COMMUNITY ===== */
+  #community { background: var(--bg); }
+  .comm-header { background: var(--card); padding: 10px 16px 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .comm-title-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; }
+  .comm-title { font-size: 20px; font-weight: 900; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .live-badge { background: var(--live); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .comm-icons { display: flex; gap: 12px; }
+  .comm-icons svg { width: 20px; height: 20px; stroke: var(--text-sub); cursor: pointer; }
+  .comm-tabs { display: flex; gap: 0; overflow-x: auto; }
+  .comm-tabs::-webkit-scrollbar { display: none; }
+  .comm-tab { padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--text-sub); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .comm-tab.active { color: var(--live); border-bottom-color: var(--live); }
+  .comm-body { flex: 1; overflow-y: auto; padding: 0 16px; }
+  .comm-section-label { font-size: 12px; font-weight: 700; color: var(--live); padding: 14px 0 8px; display: flex; align-items: center; gap: 6px; }
+  .post-card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 8px; cursor: pointer; }
+  .post-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .post-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+  .tag-anon { background: #f2f2f7; color: var(--text-sub); }
+  .tag-info { background: #e8f0fe; color: var(--navy); }
+  .tag-free { background: #fef3e8; color: #c96e00; }
+  .tag-market { background: #e8f7ee; color: var(--accent-green); }
+  .tag-notice { background: var(--navy); color: #fff; }
+  .post-time { font-size: 11px; color: var(--text-sub); }
+  .post-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; line-height: 1.4; }
+  .post-preview { font-size: 12px; color: var(--text-sub); line-height: 1.5; margin-bottom: 8px; }
+  .post-stats { display: flex; gap: 12px; }
+  .post-stat { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-sub); font-weight: 500; }
+  .post-stat svg { width: 13px; height: 13px; }
+  .fab {
+    position: absolute; bottom: 90px; right: 16px;
+    width: 52px; height: 52px; background: var(--navy); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(26,58,92,0.4); cursor: pointer; border: none;
+  }
+  .fab svg { width: 22px; height: 22px; stroke: #fff; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 0; }
+
+  /* Map SVG placeholder */
+  .map-svg-bg {
+    width: 100%; height: 100%;
+    background: #dde8cc;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="phone-notch"></div>
+
+  <!-- SPLASH -->
+  <div class="screen active" id="splash">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>●●●</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div class="splash-logo">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- D 글자 -->
+          <path d="M14 13 L14 47 L28 47 C38 47 46 40 46 30 C46 20 38 13 28 13 Z"
+                fill="white" opacity="0.95"/>
+          <!-- D 내부 구멍 (도넛 효과) -->
+          <path d="M20 20 L20 40 L27 40 C34 40 39 36 39 30 C39 24 34 20 27 20 Z"
+                fill="#1a3a5c"/>
+          <!-- 오른쪽 아래 점 -->
+          <circle cx="49" cy="47" r="5" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="splash-title">단대로</div>
+      <div class="splash-sub">D A N D A E R O</div>
+      <div class="splash-desc">단국대학교 종합안내</div>
+      <div class="splash-loader">
+        <div class="splash-progress"><div class="splash-progress-bar"></div></div>
+        <div class="splash-loader-text">캠퍼스 데이터 불러오는 중...</div>
+      </div>
+    </div>
+    <div class="splash-copy">© 2026 Dankook University · SW.AI 입문</div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="screen" id="login">
+    <div class="status-bar dark" style="position:absolute;top:0;left:0;right:0;z-index:10;color:rgba(255,255,255,0.8)">
+      <span>9:41</span><span>●●●</span>
+    </div>
+    <div class="login-header">
+      <div style="height:50px"></div>
+      <h2>DANDAERO</h2>
+      <h1>안녕하세요<br>단국대학교 학생 여러분</h1>
+      <p>웹정보 계정으로 로그인해주세요</p>
+    </div>
+    <div class="login-body">
+      <div class="input-group">
+        <label>학번</label>
+        <input type="text" placeholder="학번을 입력하세요">
+      </div>
+      <div class="input-group">
+        <label>비밀번호</label>
+        <input type="password" placeholder="비밀번호를 입력하세요">
+      </div>
+      <div class="login-opts">
+        <span>자동 로그인</span>
+        <span>비밀번호 찾기</span>
+      </div>
+      <button class="btn-primary" onclick="goTo('home')">로그인</button>
+      <div class="login-divider">또는</div>
+      <button class="btn-secondary" onclick="goTo('home')">📱 QR 로그인</button>
+      <button class="btn-ghost" onclick="goTo('home')">게스트로 둘러보기</button>
+      <div class="login-cert">단국대학교 통합 인증과 연동됩니다 · v2.1.0</div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="home">
+    <div class="home-header">
+      <div class="status-bar" style="padding:0;margin-bottom:8px;height:auto;"></div>
+      <div class="home-topbar">
+        <div>
+          <div class="logo-text">단대로</div>
+          <div class="logo-sub">DANDAERO</div>
+        </div>
+        <div class="home-topbar-icons">
+          <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        </div>
+      </div>
+      <div class="home-greeting">안녕하세요, 김단국님</div>
+      <strong style="font-size:20px;font-weight:700;color:#fff;line-height:1.3;display:block">오늘도 단대로와 함께<br>편한 캠퍼스 라이프 ✦</strong>
+      <div class="home-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input placeholder="건물·강의실·시설을 검색해보세요">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </div>
+    </div>
+    <div class="home-body">
+      <div class="quick-menu">
+        <div class="quick-grid">
+          <div class="quick-item" onclick="goTo('map')">
+            <div class="quick-icon">🗺️</div>
+            <div class="quick-label">캠퍼스맵</div>
+          </div>
+          <div class="quick-item" onclick="goTo('facility')">
+            <div class="quick-icon">🏫</div>
+            <div class="quick-label">강의실</div>
+          </div>
+          <div class="quick-item" onclick="goTo('chatbot')">
+            <div class="quick-icon">🤖</div>
+            <div class="quick-label">AI챗봇</div>
+          </div>
+          <div class="quick-item" onclick="goTo('community')">
+            <div class="quick-icon">💬</div>
+            <div class="quick-label">커뮤니티</div>
+          </div>
+          <div class="quick-item" onclick="window.open('https://www.dankook.ac.kr/web/kor/1947_commons','_blank')">
+            <div class="quick-icon">🍱</div>
+            <div class="quick-label">학식</div>
+          </div>
+          <div class="quick-item" onclick="window.open('https://www.dankook.ac.kr/web/kor/-69','_blank')">
+            <div class="quick-icon">🚌</div>
+            <div class="quick-label">셔틀버스</div>
+          </div>
+          <div class="quick-item" onclick="window.open('https://www.dankook.ac.kr/web/kor/-2014-','_blank')">
+            <div class="quick-icon">📅</div>
+            <div class="quick-label">학사일정</div>
+          </div>
+          <div class="quick-item" onclick="window.open('https://lib.dankook.ac.kr/','_blank')">
+            <div class="quick-icon">📚</div>
+            <div class="quick-label">도서관</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="card-title">오늘의 학식 <span style="font-size:12px;font-weight:500;color:var(--text-sub)">중식</span></div>
+          </div>
+          <div class="card-sub">4.25 (토)</div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-item">
+            <div class="meal-place">1947</div>
+            <div class="meal-menu">밥이든든<br>고기든든</div>
+            <div class="meal-price">₩3,900</div>
+          </div>
+          <div style="width:1px;background:var(--border);margin:0 4px"></div>
+          <div class="meal-item">
+            <div class="meal-place">1947</div>
+            <div class="meal-menu">경성카츠<br>등심돈카츠</div>
+            <div class="meal-price">₩7,500</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-card">
+        <div class="card-title">셔틀버스</div>
+        <div class="shuttle-row">
+          <div>
+            <div class="shuttle-route">
+              <div class="shuttle-dot"></div>
+              정문 → 죽전역
+            </div>
+            <div class="card-sub" style="margin-top:2px">다음 출발</div>
+          </div>
+          <div class="divider-v"></div>
+          <div style="text-align:right">
+            <div class="shuttle-time">8분</div>
+            <div class="shuttle-label">후 출발</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-card">
+        <div style="display:flex;justify-content:space-between">
+          <div class="card-title">학사일정</div>
+          <div class="card-sub" style="color:var(--live);font-weight:600">진행중</div>
+        </div>
+        <div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:12px;border-left:4px solid var(--navy)">
+          <div style="font-size:13px;font-weight:700;color:var(--navy)">2026학년도 1학기 중간 성적확인 및 공시기간</div>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px">4.26(일) ~ 5.02(토)</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item active" onclick="goTo('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈
+      </div>
+      <div class="nav-item" onclick="goTo('map')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>지도
+      </div>
+      <div class="nav-item" onclick="goTo('facility')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>시설
+      </div>
+      <div class="nav-item" onclick="goTo('chatbot')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>챗봇
+      </div>
+      <div class="nav-item" onclick="goTo('community')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>커뮤니티
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="screen" id="map">
+    <div class="map-header">
+      <div class="status-bar dark" style="padding:0;height:auto;margin-bottom:8px"></div>
+      <div class="map-search-row">
+        <div class="back-btn" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <input class="map-search-input" value="혜당관 학생회관" readonly>
+      </div>
+      <div class="filter-chips">
+        <div class="chip active">전체</div>
+        <div class="chip">강의동</div>
+        <div class="chip">편의시설</div>
+        <div class="chip">식당</div>
+        <div class="chip">주차장</div>
+        <div class="chip">화장실</div>
+      </div>
+    </div>
+    <div class="map-view">
+      <!-- Map SVG - 캡처 기반 죽전캠퍼스 실측 재현 -->
+      <svg width="100%" height="100%" viewBox="0 0 390 320" xmlns="http://www.w3.org/2000/svg">
+        <!-- 배경 -->
+        <rect width="390" height="320" fill="#f0ede8"/>
+
+        <!-- ===== 도로망 ===== -->
+        <!-- 세로 주도로 (중앙 세로축, 캡처상 세로 큰길) -->
+        <rect x="188" y="0" width="16" height="320" fill="#ffffff"/>
+        <!-- 가로 주도로 (상단) -->
+        <rect x="0" y="0" width="390" height="12" fill="#ffffff"/>
+        <!-- 가로 중간도로 -->
+        <rect x="0" y="148" width="390" height="12" fill="#ffffff"/>
+        <!-- 가로 하단도로 -->
+        <rect x="0" y="242" width="390" height="12" fill="#ffffff"/>
+        <!-- 우측 세로도로 -->
+        <rect x="298" y="0" width="12" height="320" fill="#ffffff"/>
+        <!-- 좌측 세로도로 -->
+        <rect x="80" y="0" width="10" height="320" fill="#ffffff"/>
+        <!-- 내부 작은 가로도로 (혜당관~노천마당 사이) -->
+        <rect x="90" y="72" width="200" height="8" fill="#ffffff" opacity="0.8"/>
+
+        <!-- ===== 좌상단 구역 (혜당관 왼쪽) ===== -->
+        <!-- 우리은행 건물 블록 -->
+        <rect x="0" y="12" width="38" height="52" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <!-- 1847 건물 블록 -->
+        <rect x="0" y="68" width="38" height="72" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <!-- 좌상단 큰 블록 (법학관 구역) -->
+        <rect x="0" y="148" width="78" height="90" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <text x="39" y="197" text-anchor="middle" font-size="8" fill="#3a5a8a" font-family="sans-serif" font-weight="bold">법학관</text>
+        <!-- 좌하단 블록들 -->
+        <rect x="0" y="242" width="50" height="40" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <rect x="0" y="285" width="78" height="35" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+
+        <!-- ===== 혜당관 구역 (중앙 상단, 강조) ===== -->
+        <rect x="90" y="12" width="94" height="56" rx="2" fill="#c8d8f0" stroke="#8aacdc" stroke-width="1.2"/>
+        <text x="137" y="38" text-anchor="middle" font-size="9" fill="#1a3a6c" font-family="sans-serif" font-weight="bold">혜당관</text>
+        <text x="137" y="52" text-anchor="middle" font-size="7" fill="#3a5a9c" font-family="sans-serif">학생회관</text>
+        <!-- 혜당관 우측 작은 부속 건물 -->
+        <rect x="186" y="12" width="14" height="30" rx="1" fill="#c8d8f0" stroke="#8aacdc" stroke-width="0.8"/>
+
+        <!-- 혜당관 아래 중앙 건물군 -->
+        <rect x="90" y="80" width="42" height="60" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <rect x="136" y="80" width="48" height="60" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+
+        <!-- ===== 노천마당 구역 (우상단) ===== -->
+        <!-- 노천마당 (계단식 구조) -->
+        <rect x="204" y="12" width="90" height="58" rx="2" fill="#e8f0d8" stroke="#b8cca0" stroke-width="0.8"/>
+        <rect x="210" y="18" width="78" height="10" rx="1" fill="#d8e8c8" stroke="#b0c498" stroke-width="0.5"/>
+        <rect x="210" y="30" width="78" height="10" rx="1" fill="#d8e8c8" stroke="#b0c498" stroke-width="0.5"/>
+        <rect x="210" y="42" width="78" height="10" rx="1" fill="#d8e8c8" stroke="#b0c498" stroke-width="0.5"/>
+        <text x="249" y="58" text-anchor="middle" font-size="7" fill="#4a6a3a" font-family="sans-serif">노천마당</text>
+        <!-- 우편취급국 -->
+        <rect x="298" y="12" width="50" height="30" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <text x="323" y="31" text-anchor="middle" font-size="6" fill="#3a5a8a" font-family="sans-serif">우편취급국</text>
+        <rect x="310" y="44" width="80" height="38" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+
+        <!-- ===== 중앙 구역 (단국대학교 죽전캠퍼스 표시 구역) ===== -->
+        <!-- 중앙 광장/보도 블록들 -->
+        <rect x="90" y="148" width="96" height="90" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <text x="138" y="197" text-anchor="middle" font-size="7" fill="#3a5a8a" font-family="sans-serif">단국대학교</text>
+        <text x="138" y="208" text-anchor="middle" font-size="7" fill="#3a5a8a" font-family="sans-serif">죽전캠퍼스</text>
+
+        <!-- 중앙 우측 건물 -->
+        <rect x="204" y="148" width="90" height="90" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <text x="249" y="197" text-anchor="middle" font-size="7" fill="#3a5a8a" font-family="sans-serif">퇴계기념</text>
+        <text x="249" y="208" text-anchor="middle" font-size="7" fill="#3a5a8a" font-family="sans-serif">도서관</text>
+
+        <!-- ===== 제3공학관 (우측) ===== -->
+        <rect x="310" y="84" width="80" height="155" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <text x="350" y="160" text-anchor="middle" font-size="7" fill="#3a5a8a" font-family="sans-serif">제3공학관</text>
+
+        <!-- ===== 하단 구역 ===== -->
+        <!-- 하단 좌측 블록군 -->
+        <rect x="0" y="254" width="78" height="30" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <rect x="90" y="254" width="96" height="30" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <!-- GS25 위치 블록 -->
+        <rect x="90" y="242" width="44" height="10" rx="1" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.5"/>
+
+        <!-- 제2공학관 -->
+        <rect x="204" y="254" width="90" height="66" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <text x="249" y="291" text-anchor="middle" font-size="7" fill="#3a5a8a" font-family="sans-serif">제2공학관</text>
+
+        <!-- 초고층빌딩/글로벌R&D -->
+        <rect x="310" y="248" width="80" height="72" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+        <text x="350" y="278" text-anchor="middle" font-size="6" fill="#3a5a8a" font-family="sans-serif">글로벌</text>
+        <text x="350" y="288" text-anchor="middle" font-size="6" fill="#3a5a8a" font-family="sans-serif">R&amp;BD센터</text>
+
+        <!-- 하단 추가 블록들 -->
+        <rect x="90" y="288" width="96" height="32" rx="2" fill="#dce8f8" stroke="#c0d4ec" stroke-width="0.8"/>
+      </svg>
+
+      <!-- 혜당관 핀 -->
+      <div style="position:absolute;left:137px;top:28px;transform:translate(-50%,-100%);background:#1a3a5c;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;box-shadow:0 4px 12px rgba(26,58,92,0.4);pointer-events:none;white-space:nowrap;">
+        📍 혜당관 학생회관
+        <span style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border:6px solid transparent;border-top-color:#1a3a5c;"></span>
+      </div>
+
+    </div>
+
+    <div class="map-sheet">
+      <div class="map-sheet-handle"></div>
+      <div class="map-place-row">
+        <div class="map-place-icon">🏛️</div>
+        <div class="map-place-info">
+          <h3>혜당관 학생회관</h3>
+          <p>죽전캠퍼스 · 학생회관/식당/카페</p>
+          <div class="map-place-status">
+            <div class="status-dot"></div>
+            <span class="status-text">운영중</span>
+            <span style="font-size:12px;color:var(--text-sub)">· 06:00 - 24:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="map-actions">
+        <button class="btn-nav">✈️ 길찾기</button>
+        <button class="btn-icon">🌐</button>
+        <button class="btn-icon">📋</button>
+        <button class="btn-icon">🔖</button>
+      </div>
+      <div class="map-stats">
+        <div class="map-stat">
+          <div class="map-stat-label">이용시간</div>
+          <div class="map-stat-value">~22:00</div>
+        </div>
+        <div class="map-stat-divider"></div>
+        <div class="map-stat">
+          <div class="map-stat-label">식당현황</div>
+          <div class="map-stat-value green">여유</div>
+        </div>
+        <div class="map-stat-divider"></div>
+        <div class="map-stat">
+          <div class="map-stat-label">거리</div>
+          <div class="map-stat-value">180m</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈</div>
+      <div class="nav-item active" onclick="goTo('map')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>지도</div>
+      <div class="nav-item" onclick="goTo('facility')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>시설</div>
+      <div class="nav-item" onclick="goTo('chatbot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>챗봇</div>
+      <div class="nav-item" onclick="goTo('community')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>커뮤니티</div>
+    </div>
+  </div>
+
+  <!-- FACILITY -->
+  <div class="screen" id="facility">
+    <div class="facility-header">
+      <div style="height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:8px">
+        <div class="back-btn" onclick="goTo('home')" style="padding:0"><svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2" width="22" height="22"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <span style="font-size:12px;color:rgba(255,255,255,0.5)">●●●</span>
+      </div>
+      <div class="facility-title">FACILITIES</div>
+      <div class="facility-heading">시설·강의실 검색</div>
+      <div class="facility-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input placeholder="공A 401" value="공A 401">
+        <button class="search-btn">검색</button>
+      </div>
+    </div>
+    <div class="facility-body">
+      <div class="section-header" style="margin-top:0">
+        <div class="section-title">최근 검색</div>
+        <div class="section-action">전체삭제</div>
+      </div>
+      <div class="recent-tags">
+        <div class="recent-tag">⏱ 공A 401 <span class="tag-x">✕</span></div>
+        <div class="recent-tag">⏱ 혜당관 521 <span class="tag-x">✕</span></div>
+        <div class="recent-tag">⏱ IT/정보관 304 <span class="tag-x">✕</span></div>
+        <div class="recent-tag">⏱ 공B 219 <span class="tag-x">✕</span></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">건물별 보기</div>
+        <div class="section-action">▽ 필터</div>
+      </div>
+      <div class="building-grid">
+        <div class="building-card" onclick="goTo('facility-detail')">
+          <div class="building-tag">공A</div>
+          <div class="building-name">공학관 A동</div>
+          <div class="building-count">강의실 42개</div>
+        </div>
+        <div class="building-card" onclick="goTo('facility-detail')">
+          <div class="building-tag" style="background:#c96e00">공B</div>
+          <div class="building-name">공학관 B동</div>
+          <div class="building-count">강의실 38개</div>
+        </div>
+        <div class="building-card" onclick="goTo('facility-detail')">
+          <div class="building-tag" style="background:#2dc653">혜당</div>
+          <div class="building-name">혜당관</div>
+          <div class="building-count">강의실 56개</div>
+        </div>
+        <div class="building-card" onclick="goTo('facility-detail')">
+          <div class="building-tag" style="background:#6c63ff">IT</div>
+          <div class="building-name">IT/정보관</div>
+          <div class="building-count">강의실 32개</div>
+        </div>
+        <div class="building-card" onclick="goTo('facility-detail')">
+          <div class="building-tag" style="background:#e63946">예술</div>
+          <div class="building-name">예술관</div>
+          <div class="building-count">강의실 24개</div>
+        </div>
+        <div class="building-card" onclick="goTo('facility-detail')">
+          <div class="building-tag" style="background:#f4a261">경영</div>
+          <div class="building-name">경영경제관</div>
+          <div class="building-count">강의실 28개</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈</div>
+      <div class="nav-item" onclick="goTo('map')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>지도</div>
+      <div class="nav-item active" onclick="goTo('facility')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>시설</div>
+      <div class="nav-item" onclick="goTo('chatbot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>챗봇</div>
+      <div class="nav-item" onclick="goTo('community')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>커뮤니티</div>
+    </div>
+  </div>
+
+  <!-- FACILITY DETAIL -->
+  <div class="screen" id="facility-detail">
+    <div class="detail-header">
+      <div style="height:50px;display:flex;align-items:flex-end;padding-bottom:8px">
+        <div class="back-btn" onclick="goTo('facility')" style="padding:0;margin-right:8px"><svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2" width="20" height="20"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <span style="font-size:15px;font-weight:600;color:#fff;flex:1;text-align:center;margin-right:28px">강의실 상세</span>
+        <span style="font-size:18px">🔖</span>
+      </div>
+      <div class="detail-badge">공학관 A동 · 4층</div>
+      <div class="detail-room">공A 401호</div>
+      <div class="detail-info">중강의실 · 정원 60명 · 빔프로젝터 · 무선마이크</div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-current">
+        <div class="detail-current-label">현재 사용중 ~ 14:15</div>
+        <div class="detail-current-title">컴퓨터구조 · 이교수님</div>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <div class="progress-labels"><span>13:00</span><span>62% 진행</span><span>14:15</span></div>
+      </div>
+
+      <div class="schedule-section">
+        <div class="section-title" style="margin-bottom:10px">오늘의 강의실 현황</div>
+        <div class="schedule-card">
+          <div class="schedule-item">
+            <div class="schedule-time">09:00</div>
+            <div class="schedule-info">
+              <div class="schedule-subject">데이터구조</div>
+              <div class="schedule-prof">김교수</div>
+            </div>
+            <div class="schedule-badge badge-done">종료</div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">10:30</div>
+            <div class="schedule-info">
+              <div class="schedule-subject">SW.AI 입문</div>
+              <div class="schedule-prof">박교수</div>
+            </div>
+            <div class="schedule-badge badge-done">종료</div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">13:00</div>
+            <div class="schedule-info">
+              <div class="schedule-subject">컴퓨터구조</div>
+              <div class="schedule-prof">이교수</div>
+            </div>
+            <div class="schedule-badge badge-live">LIVE</div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">14:30</div>
+            <div class="schedule-info">
+              <div class="schedule-subject">운영체제</div>
+              <div class="schedule-prof">최교수</div>
+            </div>
+            <div class="schedule-badge badge-next">다음</div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">16:00</div>
+            <div class="schedule-info">
+              <div class="schedule-subject">— 공실 —</div>
+              <div class="schedule-prof">예약 가능</div>
+            </div>
+            <div class="schedule-badge badge-empty">공실</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-header">
+          <div class="section-title">파손 · 시설 제보</div>
+          <div class="section-action">최근 30일 · 2건</div>
+        </div>
+        <div class="report-card">
+          <div class="report-item-header">
+            <div class="report-status">처리중</div>
+            <div class="report-date">4월 3일 · 익명</div>
+          </div>
+          <div class="report-title">앞쪽 형광등 2개 깜빡임</div>
+          <div class="report-body">교탁 위쪽 두 번째 줄 형광등이 계속 깜빡거립니다</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈</div>
+      <div class="nav-item" onclick="goTo('map')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>지도</div>
+      <div class="nav-item active" onclick="goTo('facility')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>시설</div>
+      <div class="nav-item" onclick="goTo('chatbot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>챗봇</div>
+      <div class="nav-item" onclick="goTo('community')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>커뮤니티</div>
+    </div>
+  </div>
+
+  <!-- CHATBOT -->
+  <div class="screen" id="chatbot">
+    <div class="chat-header">
+      <div style="height:50px;display:flex;align-items:flex-end;padding-bottom:8px">
+        <div class="back-btn" onclick="goTo('home')" style="padding:0;margin-right:8px"><svg viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2" width="20" height="20"><polyline points="15 18 9 12 15 6"/></svg></div>
+      </div>
+      <div class="chat-header-row">
+        <div class="chat-avatar">
+          🤖
+          <div class="chat-online"></div>
+        </div>
+        <div>
+          <div class="chat-name">단대로 AI</div>
+          <div class="chat-status-text">● 온라인</div>
+        </div>
+        <div style="margin-left:auto;font-size:18px;cursor:pointer">🔄</div>
+      </div>
+    </div>
+
+    <div class="chat-messages">
+      <div class="chat-date">오늘 · 4월 25일 토요일</div>
+
+      <div class="chat-msg">
+        <div class="chat-bubble-icon">🤖</div>
+        <div>
+          <div class="chat-bubble bot">
+            안녕하세요! 단대로 AI 챗봇입니다<br>캠퍼스 생활에 대해 무엇이든 물어보세요 ✦
+          </div>
+          <div class="chat-time" style="margin-top:4px">13:42</div>
+        </div>
+      </div>
+
+      <div class="chat-msg user">
+        <div>
+          <div class="chat-bubble user">오늘 학생식당 메뉴 알려줘</div>
+          <div class="chat-time" style="text-align:right;margin-top:4px">13:44</div>
+        </div>
+      </div>
+
+      <div class="chat-msg">
+        <div class="chat-bubble-icon">🤖</div>
+        <div>
+          <div class="chat-bubble bot">
+            오늘 학생식당 점심 메뉴예요 🍱
+            <div class="meal-bubble">
+              <div class="meal-bubble-place">1947_commons 경성카츠</div>
+              <div class="meal-bubble-menu">고구마치즈돈카츠</div>
+              <div class="meal-bubble-detail">김치국 · 단무지 · 양배추샐러드</div>
+              <div class="meal-bubble-price">₩8,300</div>
+            </div>
+            혜당관 식당 메뉴도 보여드릴까요?
+          </div>
+          <div class="chat-time" style="margin-top:4px">13:44</div>
+        </div>
+      </div>
+
+      <div class="chat-msg user">
+        <div>
+          <div class="chat-bubble user">공학관 A동 화장실 어디 있어?</div>
+          <div class="chat-time" style="text-align:right;margin-top:4px">13:46</div>
+        </div>
+      </div>
+
+      <div class="chat-msg">
+        <div class="chat-bubble-icon">🤖</div>
+        <div>
+          <div class="chat-bubble bot">
+            공학관 A동의 화장실 위치를 알려드릴게요 🚻<br><br>
+            • 1층 — 로비 좌측 (남/여)<br>
+            • 3층 — 엘리베이터 옆 (남/여)<br>
+            • 5층 — 복도 끝 (남/여 분리)<br><br>
+            장애인 화장실은 각 층 입구 우측에 있어요
+          </div>
+          <div class="chat-time" style="margin-top:4px">13:46</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <input class="chat-input" placeholder="메시지를 입력하세요..." id="chatInput">
+      <button class="chat-send" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- COMMUNITY -->
+  <div class="screen" id="community">
+    <div class="comm-header">
+      <div style="height:50px;display:flex;align-items:flex-end;padding-bottom:8px">
+        <div class="back-btn" onclick="goTo('home')" style="padding:0;margin-right:8px"><svg viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2" width="22" height="22"><polyline points="15 18 9 12 15 6"/></svg></div>
+      </div>
+      <div class="comm-title-row">
+        <div class="comm-title">
+          커뮤니티
+          <div class="live-badge">LIVE 142</div>
+        </div>
+        <div class="comm-icons">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+      </div>
+      <div class="comm-tabs">
+        <div class="comm-tab active">🔥 HOT</div>
+        <div class="comm-tab">자유</div>
+        <div class="comm-tab">익명</div>
+        <div class="comm-tab">정보</div>
+        <div class="comm-tab">졸업생</div>
+        <div class="comm-tab">동아리</div>
+        <div class="comm-tab">장터</div>
+      </div>
+    </div>
+    <div class="comm-body" style="position:relative">
+      <div class="comm-section-label">🔥 지금 뜨거운 게시글</div>
+
+      <div class="post-card">
+        <div class="post-meta">
+          <div class="post-tag tag-anon">익명</div>
+          <div class="post-time">· 25분 전</div>
+        </div>
+        <div class="post-title">중간고사 일주일 남았는데 진도 다 못 끝낸 사람?</div>
+        <div class="post-preview">전공 4과목인데 다 막판 벼락치기 중ㅠㅠ 다들 어떻게 공부하는지 궁금</div>
+        <div class="post-stats">
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>178</div>
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>92</div>
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>2.1k</div>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-meta">
+          <div class="post-tag tag-notice">📌 공지</div>
+          <div class="post-tag tag-info" style="margin-left:4px">정보</div>
+          <div class="post-time">· 1시간 전</div>
+        </div>
+        <div class="post-title">셔틀버스 시간표 (2026 1학기 최신)</div>
+        <div class="post-preview">1학기 기준 최신 시간표입니다. 죽전역 ↔ 정문 ↔ 기숙사 노선 포함</div>
+        <div class="post-stats">
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>421</div>
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>31</div>
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>5.4k</div>
+        </div>
+      </div>
+
+      <div class="comm-section-label" style="color:var(--text);font-weight:700">최신 게시글</div>
+
+      <div class="post-card">
+        <div class="post-meta">
+          <div class="post-tag tag-free">자유</div>
+          <div class="post-time">· 12분 전</div>
+        </div>
+        <div class="post-title">혜당관 1층 카페 진짜 너무 맛있다</div>
+        <div class="post-stats">
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>234</div>
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>48</div>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-meta">
+          <div class="post-tag tag-anon">익명</div>
+          <div class="post-time">· 34분 전</div>
+        </div>
+        <div class="post-title">오늘 도서관 자리 진짜 미친듯이 없네</div>
+        <div class="post-stats">
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>89</div>
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>24</div>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-meta">
+          <div class="post-tag tag-market">장터</div>
+          <div class="post-time">· 1시간 전</div>
+        </div>
+        <div class="post-title">[판매] 자료구조 교재 (거의 새것)</div>
+        <div class="post-preview">한 학기 쓰고 팔아요. 형광펜 없음. 직거래 선호</div>
+        <div class="post-stats">
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>12</div>
+          <div class="post-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>3</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="fab">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <div class="nav-bar">
+      <div class="nav-item" onclick="goTo('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>홈</div>
+      <div class="nav-item" onclick="goTo('map')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>지도</div>
+      <div class="nav-item" onclick="goTo('facility')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>시설</div>
+      <div class="nav-item" onclick="goTo('chatbot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>챗봇</div>
+      <div class="nav-item active" onclick="goTo('community')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>커뮤니티</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Screen navigation
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // Auto-advance splash
+  setTimeout(() => goTo('login'), 2500);
+
+  const GEMINI_API_KEY = 'AIzaSyBOlUsJZhXNk6djhKbefs8b85LnSf10w1w';
+  const SYSTEM_PROMPT = `당신은 단국대학교 죽전캠퍼스 종합안내 앱 '단대로'의 AI 챗봇입니다.
+
+[정보 검색 우선순위]
+1. 단국대학교 공식 홈페이지(dankook.ac.kr) 정보를 최우선으로 참고하세요.
+2. 단대신문(dknews.dankook.ac.kr) 등 단국대 공식 매체 기사를 참고하세요.
+3. 충돌하는 정보가 있을 경우 반드시 최신 정보를 우선 적용하세요.
+4. 정확히 알 수 없거나 확인되지 않은 정보는 "정보가 부족합니다"라고 명시하고 공식 홈페이지(dankook.ac.kr) 방문을 안내하세요.
+5. 추측이나 불확실한 정보는 절대 사실인 것처럼 답변하지 마세요.
+
+[기본 안내 정보]
+- 학식: 1947 커먼스 운영, 밥이든든 ₩3,900 / 경성카츠 ₩7,500
+- 셔틀버스: 정문 ↔ 죽전역 운행
+- 도서관: 퇴계기념도서관
+- 강의실: 공A(공학관A동), 공B(공학관B동), 혜당관, IT/정보관 등
+- 학사일정: 현재 2026학년도 1학기 중간 성적확인 및 공시기간 (4.26~5.02)
+
+[답변 방식]
+- 2~3문장으로 간결하게, 이모지를 적절히 사용해서 친근하게 답변하세요.
+- 공식 출처 기반 정보는 "단국대 공식 홈페이지 기준" 등으로 출처를 간단히 밝혀주세요.
+- 캠퍼스 관련 외 질문은 정중히 캠퍼스 관련 질문으로 유도하세요.`;
+
+  let chatHistory = [];
+
+  function getTime() {
+    const now = new Date();
+    return `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function appendMsg(html, isUser) {
+    const messages = document.querySelector('.chat-messages');
+    const div = document.createElement('div');
+    div.className = 'chat-msg' + (isUser ? ' user' : '');
+    div.innerHTML = html;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.disabled = true;
+
+    // 유저 메시지
+    appendMsg(`
+      <div>
+        <div class="chat-bubble user">${text}</div>
+        <div class="chat-time" style="text-align:right;margin-top:4px">${getTime()}</div>
+      </div>`, true);
+
+    // 로딩 표시
+    const loadingDiv = appendMsg(`
+      <div class="chat-bubble-icon">🤖</div>
+      <div><div class="chat-bubble bot" style="color:var(--text-sub)">답변 생성 중...</div></div>`, false);
+
+    chatHistory.push({ role: 'user', parts: [{ text }] });
+
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: chatHistory,
+
+          })
+        }
+      );
+      const data = await res.json();
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || ('API오류: ' + JSON.stringify(data).slice(0,100));
+
+      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+
+      loadingDiv.innerHTML = `
+        <div class="chat-bubble-icon">🤖</div>
+        <div>
+          <div class="chat-bubble bot">${reply.replace(/\n/g, '<br>')}</div>
+          <div class="chat-time" style="margin-top:4px">${getTime()}</div>
+        </div>`;
+    } catch(e) {
+      loadingDiv.innerHTML = `
+        <div class="chat-bubble-icon">🤖</div>
+        <div><div class="chat-bubble bot">오류: ${e.message} 😥</div></div>`;
+    }
+
+    input.disabled = false;
+    input.focus();
+    document.querySelector('.chat-messages').scrollTop = 99999;
+  }
+
+  document.getElementById('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendMessage();
+  });
+</script>
+</body>
+</html>
